@@ -14,6 +14,8 @@ const previewImage = document.getElementById("previewImage");
 
 function hideWin() { win.classList.add("hidden"); }
 function showWin() { win.classList.remove("hidden"); }
+function markSolved() { board.classList.add("solved"); }
+function clearSolved() { board.classList.remove("solved"); }
 
 function readImage(file) {
   if (!file) return;
@@ -42,6 +44,7 @@ window.addEventListener("load", () => {
 
 function startGame() {
   hideWin();
+  clearSolved();
   previewPanel.classList.add("hidden");
   startPanel.classList.add("hidden");
   gamePanel.classList.remove("hidden");
@@ -53,6 +56,7 @@ function startGame() {
 
 function shufflePuzzle() {
   hideWin();
+  clearSolved();
   moves = 0;
   updateMoves();
   tiles = [...Array(TOTAL - 1).keys()].map(n => n + 1).concat(0);
@@ -108,7 +112,8 @@ function moveTile(index) {
   updateMoves();
   render();
   if (isSolved()) {
-    setTimeout(showWin, 250);
+    markSolved();
+    setTimeout(showWin, 1100);
   }
 }
 

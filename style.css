@@ -55,7 +55,7 @@ p { font-size: 20px; line-height: 1.5; margin: 0; }
 .tile:active { transform: scale(.98); }
 .empty { background: rgba(255,255,255,.18); box-shadow: none; }
 .actions { margin-top: 22px; }
-.preview, .win {
+.preview {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,.42);
@@ -65,7 +65,7 @@ p { font-size: 20px; line-height: 1.5; margin: 0; }
   padding: 20px;
   z-index: 50;
 }
-.previewBox, .winCard {
+.previewBox {
   width: min(90vw, 460px);
   background: #fffaf2;
   border-radius: 28px;
@@ -73,11 +73,57 @@ p { font-size: 20px; line-height: 1.5; margin: 0; }
   text-align: center;
   box-shadow: 0 20px 50px rgba(0,0,0,.25);
 }
-.previewBox h2, .winCard h2 { margin: 0 0 14px; font-size: 36px; }
+.previewBox h2 { margin: 0 0 14px; font-size: 36px; }
 .previewBox img { max-width: 100%; border-radius: 18px; display: block; margin: 0 auto 18px; }
-.bigSparkles { font-size: 42px; animation: pop .75s ease both; }
-.winCard { animation: pop .45s ease both; }
-@keyframes pop { 0% { transform: scale(.82); opacity: 0; } 70% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); } }
+
+.winToast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  padding: 0 14px;
+  z-index: 60;
+  pointer-events: none;
+}
+.toastCard {
+  width: min(92vw, 420px);
+  background: rgba(255, 250, 242, .96);
+  border: 2px solid rgba(117, 73, 45, .22);
+  border-radius: 24px;
+  padding: 14px 14px 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 12px 30px rgba(69, 38, 20, .23);
+  animation: toastUp .45s ease both;
+  pointer-events: auto;
+}
+.toastText { display: grid; gap: 2px; }
+.toastText strong { font-size: 23px; }
+.toastText span { font-size: 16px; }
+.toastBtn {
+  border: 0;
+  border-radius: 18px;
+  background: #e8e8ee;
+  color: #1974ff;
+  font-size: 18px;
+  font-weight: 800;
+  padding: 12px 16px;
+  white-space: nowrap;
+}
+.board.solved { animation: solvedPulse .65s ease both; }
+@keyframes toastUp {
+  0% { transform: translateY(120%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes solvedPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.018); }
+  100% { transform: scale(1); }
+}
 .hidden { display: none !important; }
 @media (max-width: 430px) {
   .app { padding-left: 14px; padding-right: 14px; }
