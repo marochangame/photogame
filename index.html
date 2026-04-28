@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ピタッとフォト</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <div class="logo">🧩</div>
+        <div>
+          <h1>ピタッとフォト</h1>
+          <p>好きな写真で4×4スライドパズル</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel upload-panel">
+      <label class="file-button">
+        写真をえらぶ
+        <input id="imageInput" type="file" accept="image/*" />
+      </label>
+      <button id="shuffleButton" class="main-button" disabled>シャッフル</button>
+      <button id="resetButton" class="sub-button" disabled>完成にもどす</button>
+    </section>
+
+    <section class="status-row">
+      <div class="status-card">
+        <span class="label">手数</span>
+        <strong id="moveCount">0</strong>
+      </div>
+      <div class="status-card">
+        <span class="label">時間</span>
+        <strong id="timer">00:00</strong>
+      </div>
+    </section>
+
+    <section class="game-area">
+      <div class="board-wrap">
+        <canvas id="sourceCanvas" width="640" height="640" hidden></canvas>
+        <div id="board" class="board" aria-label="スライドパズル"></div>
+        <div id="sparkles" class="sparkles" aria-hidden="true"></div>
+      </div>
+      <aside class="preview-card">
+        <p>完成見本</p>
+        <img id="preview" alt="完成見本" />
+      </aside>
+    </section>
+
+    <section id="message" class="message">
+      写真を選ぶと遊べます📷
+    </section>
+  </main>
+
+  <div id="completeModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="big-sparkle">✨</div>
+      <h2>完成！</h2>
+      <p id="completeText">ピタッとできた！</p>
+      <button id="playAgainButton" class="main-button">もう一回</button>
+      <button id="closeModalButton" class="sub-button">写真を見る</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
