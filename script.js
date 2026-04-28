@@ -1,32 +1,122 @@
 const SIZE = 4;
-const startPanel = document.getElementById('startPanel');
-const gamePanel = document.getElementById('gamePanel');
-const imageInput = document.getElementById('imageInput');
-const newPhotoBtn = document.getElementById('newPhotoBtn');
-const shuffleBtn = document.getElementById('shuffleBtn');
-const board = document.getElementById('board');
-const preview = document.getElementById('preview');
-const movesEl = document.getElementById('moves');
-const overlay = document.getElementById('clearOverlay');
-const closeClearBtn = document.getElementById('closeClearBtn');
-let imageUrl = '';
+const TOTAL = SIZE * SIZE;
+let imageUrl = "";
 let tiles = [];
 let moves = 0;
-let solvedShown = false;
 
-function solvedTiles(){ return [...Array(15).keys()].map(n=>n+1).concat(0); }
-function resetMoves(){ moves = 0; movesEl.textContent = '0'; }
-function isSolved(){ return tiles.every((v,i)=>v === solvedTiles()[i]); }
-function canMove(index){ const empty = tiles.indexOf(0); const r1=Math.floor(index/SIZE), c1=index%SIZE; const r2=Math.floor(empty/SIZE), c2=empty%SIZE; return Math.abs(r1-r2)+Math.abs(c1-c2)===1; }
-function move(index){ if(!canMove(index)) return; const empty=tiles.indexOf(0); [tiles[index],tiles[empty]]=[tiles[empty],tiles[index]]; moves++; movesEl.textContent = String(moves); render(); if(isSolved() && !solvedShown){ solvedShown=true; setTimeout(()=>overlay.classList.remove('hidden'),250); } }
-function render(){ board.innerHTML=''; tiles.forEach((value,index)=>{ const cell=document.createElement('div'); if(value===0){ cell.className='empty'; } else { cell.className='tile'; const correctIndex=value-1; const row=Math.floor(correctIndex/SIZE); const col=correctIndex%SIZE; cell.style.backgroundImage=`url(${imageUrl})`; cell.style.backgroundPosition=`${(col/(SIZE-1))*100}% ${(row/(SIZE-1))*100}%`; cell.addEventListener('click',()=>move(index)); } board.appendChild(cell); }); }
-function shuffleSolvable(){ tiles = solvedTiles(); let empty = 15; for(let i=0;i<180;i++){ const candidates=[]; for(let j=0;j<16;j++){ const r1=Math.floor(j/SIZE), c1=j%SIZE; const r2=Math.floor(empty/SIZE), c2=empty%SIZE; if(Math.abs(r1-r2)+Math.abs(c1-c2)===1) candidates.push(j); } const pick=candidates[Math.floor(Math.random()*candidates.length)]; [tiles[pick],tiles[empty]]=[tiles[empty],tiles[pick]]; empty=pick; } if(isSolved()) shuffleSolvable(); }
-function startGame(url){ imageUrl=url; preview.src=url; startPanel.classList.add('hidden'); gamePanel.classList.remove('hidden'); overlay.classList.add('hidden'); solvedShown=false; resetMoves(); shuffleSolvable(); render(); }
-imageInput.addEventListener('change', e=>{ const file=e.target.files && e.target.files[0]; if(!file) return; const url=URL.createObjectURL(file); startGame(url); });
-newPhotoBtn.addEventListener('click',()=>imageInput.click());
-shuffleBtn.addEventListener('click',()=>{ if(!imageUrl) return; overlay.classList.add('hidden'); solvedShown=false; resetMoves(); shuffleSolvable(); render(); });
-closeClearBtn.addEventListener('click',()=>{ overlay.classList.add('hidden'); solvedShown=false; resetMoves(); shuffleSolvable(); render(); });
-// 初期状態では必ず写真選択だけ表示
-startPanel.classList.remove('hidden');
-gamePanel.classList.add('hidden');
-overlay.classList.add('hidden');
+const startPanel = document.getElementById("startPanel");
+const gamePanel = document.getElementById("gamePanel");
+const board = document.getElementById("board");
+const movesEl = document.getElementById("moves");
+const win = document.getElementById("win");
+const previewPanel = document.getElementById("previewPanel");
+const previewImage = document.getElementById("previewImage");
+
+function hideWin() { win.classList.add("hidden"); }
+function showWin() { win.classList.remove("hidden"); }
+
+function readImage(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    imageUrl = reader.result;
+    previewImage.src = imageUrl;
+    startGame();
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById("imageInput").addEventListener("change", e => readImage(e.target.files[0]));
+document.getElementById("changeInput").addEventListener("change", e => readImage(e.target.files[0]));
+document.getElementById("shuffleBtn").addEventListener("click", shufflePuzzle);
+document.getElementById("againBtn").addEventListener("click", () => { hideWin(); shufflePuzzle(); });
+document.getElementById("previewBtn").addEventListener("click", () => previewPanel.classList.remove("hidden"));
+document.getElementById("closePreviewBtn").addEventListener("click", () => previewPanel.classList.add("hidden"));
+
+window.addEventListener("load", () => {
+  hideWin();
+  previewPanel.classList.add("hidden");
+  gamePanel.classList.add("hidden");
+  startPanel.classList.remove("hidden");
+});
+
+function startGame() {
+  hideWin();
+  previewPanel.classList.add("hidden");
+  startPanel.classList.add("hidden");
+  gamePanel.classList.remove("hidden");
+  tiles = [...Array(TOTAL - 1).keys()].map(n => n + 1).concat(0);
+  moves = 0;
+  updateMoves();
+  shufflePuzzle();
+}
+
+function shufflePuzzle() {
+  hideWin();
+  moves = 0;
+  updateMoves();
+  tiles = [...Array(TOTAL - 1).keys()].map(n => n + 1).concat(0);
+  let emptyIndex = TOTAL - 1;
+  for (let i = 0; i < 220; i++) {
+    const neighbors = getNeighbors(emptyIndex);
+    const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+    [tiles[emptyIndex], tiles[pick]] = [tiles[pick], tiles[emptyIndex]];
+    emptyIndex = pick;
+  }
+  if (isSolved()) shufflePuzzle();
+  render();
+}
+
+function getNeighbors(index) {
+  const row = Math.floor(index / SIZE);
+  const col = index % SIZE;
+  const result = [];
+  if (row > 0) result.push(index - SIZE);
+  if (row < SIZE - 1) result.push(index + SIZE);
+  if (col > 0) result.push(index - 1);
+  if (col < SIZE - 1) result.push(index + 1);
+  return result;
+}
+
+function render() {
+  board.innerHTML = "";
+  tiles.forEach((value, index) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    if (value === 0) {
+      btn.className = "tile empty";
+      btn.setAttribute("aria-label", "空きマス");
+    } else {
+      btn.className = "tile";
+      btn.style.backgroundImage = `url(${imageUrl})`;
+      const originalIndex = value - 1;
+      const row = Math.floor(originalIndex / SIZE);
+      const col = originalIndex % SIZE;
+      btn.style.backgroundPosition = `${(col / (SIZE - 1)) * 100}% ${(row / (SIZE - 1)) * 100}%`;
+      btn.addEventListener("click", () => moveTile(index));
+      btn.setAttribute("aria-label", `${value}番のピース`);
+    }
+    board.appendChild(btn);
+  });
+}
+
+function moveTile(index) {
+  const emptyIndex = tiles.indexOf(0);
+  if (!getNeighbors(emptyIndex).includes(index)) return;
+  [tiles[emptyIndex], tiles[index]] = [tiles[index], tiles[emptyIndex]];
+  moves++;
+  updateMoves();
+  render();
+  if (isSolved()) {
+    setTimeout(showWin, 250);
+  }
+}
+
+function isSolved() {
+  for (let i = 0; i < TOTAL - 1; i++) {
+    if (tiles[i] !== i + 1) return false;
+  }
+  return tiles[TOTAL - 1] === 0;
+}
+
+function updateMoves() { movesEl.textContent = moves; }

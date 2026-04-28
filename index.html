@@ -1,18 +1,21 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ピタッとフォト</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="app">
-    <h1>ピタッとフォト</h1>
-    <p class="lead">好きな写真で4×4スライドパズル！</p>
+    <header class="hero">
+      <div class="sparkles">✨✨✨</div>
+      <h1>ピタッとフォト</h1>
+      <p>好きな写真で4×4スライドパズル！</p>
+    </header>
 
-    <section id="startPanel" class="card">
-      <label class="fileBtn">
+    <section id="startPanel" class="panel">
+      <label class="fileButton">
         写真をえらぶ
         <input id="imageInput" type="file" accept="image/*" />
       </label>
@@ -21,25 +24,38 @@
 
     <section id="gamePanel" class="game hidden">
       <div class="topbar">
-        <button id="shuffleBtn" type="button">まぜる</button>
-        <div class="counter">手数：<span id="moves">0</span></div>
+        <button id="shuffleBtn" class="btn" type="button">まぜる</button>
+        <div class="moves">手数：<span id="moves">0</span></div>
+        <button id="previewBtn" class="smallBtn" type="button">完成見本</button>
       </div>
-      <div class="previewWrap">
-        <img id="preview" alt="完成見本" />
+
+      <div id="board" class="board" aria-label="スライドパズル"></div>
+
+      <div class="actions">
+        <label class="changeButton">
+          写真を変える
+          <input id="changeInput" type="file" accept="image/*" />
+        </label>
       </div>
-      <div id="board" class="board" aria-label="パズル盤面"></div>
-      <button id="newPhotoBtn" type="button" class="subBtn">写真を変える</button>
+    </section>
+
+    <section id="previewPanel" class="preview hidden">
+      <div class="previewBox">
+        <h2>完成見本</h2>
+        <img id="previewImage" alt="完成見本" />
+        <button id="closePreviewBtn" class="btn" type="button">閉じる</button>
+      </div>
+    </section>
+
+    <section id="win" class="win hidden">
+      <div class="winCard">
+        <div class="bigSparkles">✨✨✨</div>
+        <h2>完成！</h2>
+        <p>ピタッとできた！</p>
+        <button id="againBtn" class="btn" type="button">もう一回</button>
+      </div>
     </section>
   </main>
-
-  <div id="clearOverlay" class="overlay hidden">
-    <div class="clearBox">
-      <div class="sparkles">✨✨✨</div>
-      <div class="clearText">完成！</div>
-      <div class="clearSub">ピタッとできた！</div>
-      <button id="closeClearBtn" type="button">もう一回</button>
-    </div>
-  </div>
 
   <script src="script.js"></script>
 </body>
