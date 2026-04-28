@@ -1,67 +1,43 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ピタッとフォト</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="app">
-    <header class="header">
-      <div class="title-wrap">
-        <div class="logo">🧩</div>
-        <div>
-          <h1>ピタッとフォト</h1>
-          <p>好きな写真で4×4スライドパズル</p>
-        </div>
-      </div>
-    </header>
+    <h1>ピタッとフォト</h1>
+    <p class="lead">好きな写真で4×4スライドパズル！</p>
 
-    <section class="panel upload-panel">
-      <label class="file-button">
+    <section id="startPanel" class="card">
+      <label class="fileBtn">
         写真をえらぶ
         <input id="imageInput" type="file" accept="image/*" />
       </label>
-      <button id="shuffleButton" class="main-button" disabled>シャッフル</button>
-      <button id="resetButton" class="sub-button" disabled>完成にもどす</button>
+      <p class="hint">写真を選ぶとパズルが始まるよ</p>
     </section>
 
-    <section class="status-row">
-      <div class="status-card">
-        <span class="label">手数</span>
-        <strong id="moveCount">0</strong>
+    <section id="gamePanel" class="game hidden">
+      <div class="topbar">
+        <button id="shuffleBtn" type="button">まぜる</button>
+        <div class="counter">手数：<span id="moves">0</span></div>
       </div>
-      <div class="status-card">
-        <span class="label">時間</span>
-        <strong id="timer">00:00</strong>
-      </div>
-    </section>
-
-    <section class="game-area">
-      <div class="board-wrap">
-        <canvas id="sourceCanvas" width="640" height="640" hidden></canvas>
-        <div id="board" class="board" aria-label="スライドパズル"></div>
-        <div id="sparkles" class="sparkles" aria-hidden="true"></div>
-      </div>
-      <aside class="preview-card">
-        <p>完成見本</p>
+      <div class="previewWrap">
         <img id="preview" alt="完成見本" />
-      </aside>
-    </section>
-
-    <section id="message" class="message">
-      写真を選ぶと遊べます📷
+      </div>
+      <div id="board" class="board" aria-label="パズル盤面"></div>
+      <button id="newPhotoBtn" type="button" class="subBtn">写真を変える</button>
     </section>
   </main>
 
-  <div id="completeModal" class="modal" hidden>
-    <div class="modal-card">
-      <div class="big-sparkle">✨</div>
-      <h2>完成！</h2>
-      <p id="completeText">ピタッとできた！</p>
-      <button id="playAgainButton" class="main-button">もう一回</button>
-      <button id="closeModalButton" class="sub-button">写真を見る</button>
+  <div id="clearOverlay" class="overlay hidden">
+    <div class="clearBox">
+      <div class="sparkles">✨✨✨</div>
+      <div class="clearText">完成！</div>
+      <div class="clearSub">ピタッとできた！</div>
+      <button id="closeClearBtn" type="button">もう一回</button>
     </div>
   </div>
 
