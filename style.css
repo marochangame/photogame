@@ -42,7 +42,7 @@ p { font-size: 20px; line-height: 1.5; margin: 0; }
   border-radius: 18px;
   background: #75492d;
   box-shadow: 0 12px 28px rgba(69, 38, 20, .18);
-  touch-action: manipulation;
+  touch-action: none;
 }
 
 .tile {
