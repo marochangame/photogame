@@ -44,6 +44,7 @@ p { font-size: 20px; line-height: 1.5; margin: 0; }
   box-shadow: 0 12px 28px rgba(69, 38, 20, .18);
   touch-action: manipulation;
 }
+
 .tile {
   border: 0;
   padding: 0;
@@ -51,9 +52,15 @@ p { font-size: 20px; line-height: 1.5; margin: 0; }
   background-repeat: no-repeat;
   background-size: 400% 400%;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
+
 .tile:active { transform: scale(.98); }
-.empty { background: rgba(255,255,255,.18); box-shadow: none; }
+.empty { background: rgba(255,255,255,.18); box-shadow: none; cursor: default; }
 .actions { margin-top: 22px; }
 .preview {
   position: fixed;

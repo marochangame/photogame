@@ -5,6 +5,7 @@ let tiles = [];
 let moves = 0;
 let completed = false;
 let toastTimer = null;
+let lastPointerMoveAt = 0;
 
 const startPanel = document.getElementById("startPanel");
 const gamePanel = document.getElementById("gamePanel");
@@ -107,6 +108,7 @@ function render() {
   tiles.forEach((value, index) => {
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.draggable = false;
 
     if (value === 0) {
       if (completed) {
@@ -120,17 +122,89 @@ function render() {
     } else {
       btn.className = "tile";
       setTileImage(btn, value - 1);
-      if (!completed) btn.addEventListener("click", () => moveTile(index));
+      if (!completed) attachTileInput(btn, index);
       btn.setAttribute("aria-label", `${value}番のピース`);
     }
     board.appendChild(btn);
   });
 }
 
-function moveTile(index) {
+function attachTileInput(tileEl, index) {
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+
+  tileEl.addEventListener("pointerdown", event => {
+    if (completed) return;
+    tracking = true;
+    startX = event.clientX;
+    startY = event.clientY;
+    tileEl.setPointerCapture?.(event.pointerId);
+  });
+
+  tileEl.addEventListener("pointerup", event => {
+    if (!tracking || completed) return;
+    tracking = false;
+
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    const moved = handleTileGesture(index, dx, dy);
+
+    if (moved) {
+      lastPointerMoveAt = Date.now();
+      event.preventDefault();
+    }
+  });
+
+  tileEl.addEventListener("pointercancel", () => {
+    tracking = false;
+  });
+
+  tileEl.addEventListener("click", event => {
+    if (Date.now() - lastPointerMoveAt < 350) {
+      event.preventDefault();
+      return;
+    }
+    moveTile(index);
+  });
+}
+
+function handleTileGesture(index, dx, dy) {
+  const TAP_MAX = 12;
+  const SWIPE_MIN = 18;
+
+  if (Math.abs(dx) <= TAP_MAX && Math.abs(dy) <= TAP_MAX) {
+    return moveTile(index);
+  }
+
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return false;
+  if (Math.abs(dx) === Math.abs(dy)) return false;
+
+  const direction = Math.abs(dx) > Math.abs(dy)
+    ? (dx > 0 ? "right" : "left")
+    : (dy > 0 ? "down" : "up");
+
+  return moveTile(index, direction);
+}
+
+function directionToEmpty(index, emptyIndex) {
+  const row = Math.floor(index / SIZE);
+  const col = index % SIZE;
+  const emptyRow = Math.floor(emptyIndex / SIZE);
+  const emptyCol = emptyIndex % SIZE;
+
+  if (row === emptyRow && col + 1 === emptyCol) return "right";
+  if (row === emptyRow && col - 1 === emptyCol) return "left";
+  if (col === emptyCol && row + 1 === emptyRow) return "down";
+  if (col === emptyCol && row - 1 === emptyRow) return "up";
+  return null;
+}
+
+function moveTile(index, direction = null) {
   if (completed) return;
   const emptyIndex = tiles.indexOf(0);
-  if (!getNeighbors(emptyIndex).includes(index)) return;
+  if (!getNeighbors(emptyIndex).includes(index)) return false;
+  if (direction && directionToEmpty(index, emptyIndex) !== direction) return false;
   [tiles[emptyIndex], tiles[index]] = [tiles[index], tiles[emptyIndex]];
   moves++;
   updateMoves();
@@ -140,6 +214,7 @@ function moveTile(index) {
     render();
     setTimeout(showWin, 900);
   }
+  return true;
 }
 
 function isSolved() {
